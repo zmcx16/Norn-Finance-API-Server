@@ -1,12 +1,35 @@
 import time
 import threading
 import asyncio
+from unittest.mock import Mock
 
 from fastapi.testclient import TestClient
 
 from main import app
+from option_cron_job import FinanceAPIThread
+from routers import option
 
 client = TestClient(app)
+
+
+def test_cron_option_valuation_without_external_data(monkeypatch):
+    valuation = Mock(return_value=(None, None, None, []))
+    monkeypatch.setattr(option.option, "options_chain_quotes_valuation", valuation)
+
+    result = FinanceAPIThread._FinanceAPIThread__get_option_valuation(
+        "WFC", "", "yahoo", True, "90"
+    )
+
+    assert result == {
+        "symbol": "WFC",
+        "stockPrice": None,
+        "stockExtraInfo": None,
+        "EWMA_historicalVolatility": None,
+        "contracts": [],
+    }
+    valuation.assert_called_once_with(
+        "WFC", 0, 90, 10, 0.1, 3, 21, 0.94, True, None, None, "yahoo", True, 100000
+    )
 
 
 def test_options_chain_quotes():

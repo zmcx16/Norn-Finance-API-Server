@@ -3,6 +3,8 @@ beautifulsoup4>=4.11.1
 html5lib>=1.1
 pydantic>=1.8.2
 fastapi>=0.86.0
+# FastAPI's telemetry uses the pre-1.46 positional logger API.
+opentelemetry-api>=1.44.0,<1.46.0
 gunicorn>=20.1.0
 uvicorn[standard]>=0.16.0
 pytest>=6.2.5
